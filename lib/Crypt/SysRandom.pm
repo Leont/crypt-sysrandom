@@ -4,7 +4,7 @@ use strict;
 use warnings;
 
 use Exporter 'import';
-our @EXPORT_OK = qw/random_bytes random_hex random_base64 random_base64url random_uuid/;
+our @EXPORT_OK = qw/random_bytes random_hex random_base64 random_base64url random_uuid random_token/;
 our %EXPORT_TAGS = (all => \@EXPORT_OK);
 
 use Carp ();
@@ -63,6 +63,27 @@ sub random_uuid {
 	return join '-', unpack 'H8H4H4H4H12', $random;
 }
 
+sub random_token {
+	my ($length, $alphabet) = @_;
+
+	Carp::croak('No length given') if not defined $length;
+	Carp::croak('Length must be a positive integer') unless $length > 0;
+	Carp::croak('Length must be an integer') if int $length != $length;
+
+	my @alphabet = defined $alphabet ? split '', $alphabet : ('A' .. 'Z', 'a' .. 'z', '0' .. '9');
+	Carp::croak('Alphabet size must be between 2 and 256 elements') unless @alphabet >= 2 && @alphabet <= 256;
+
+	my $threshold = 256 % @alphabet;
+	my ($token, @bytes) = '';
+	while (length $token < $length) {
+		@bytes = split '', random_bytes(32) unless @bytes;
+		my $num = ord shift @bytes;
+		next if $num < $threshold;
+		$token .= $alphabet[$num % @alphabet];
+	}
+	return $token;
+}
+
 1;
 
 # ABSTRACT: Perl interface to system randomness
@@ -95,6 +116,10 @@ This will fetch a string of C<$count> random bytes containing cryptographically 
 =func random_uuid()
 
 This will generate a cryptographically random UUIDv4.
+
+=func random_token($length, $alphabet = ...)
+
+This will generate a token C<$length> characters long, consisting of characters from C<$alphabet>. C<$alphabet> is a string of all characters that may be used in the token, it defaults to all ASCII alphanumerics.
 
 =head1 Backends
 
