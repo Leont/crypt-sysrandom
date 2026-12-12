@@ -32,4 +32,7 @@ my $integer = random_integer(300);
 ok $integer > 0 && $integer < 300, 'random_number looks ok';
 ok int $integer == $integer;
 
+my $number = random_number(300);
+ok $number > 0 && $number < 300, 'random_number looks ok';
+
 done_testing;

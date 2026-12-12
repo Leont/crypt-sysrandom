@@ -4,7 +4,7 @@ use strict;
 use warnings;
 
 use Exporter 'import';
-our @EXPORT_OK = qw/random_bytes random_hex random_base64 random_base64url random_uuid random_integer/;
+our @EXPORT_OK = qw/random_bytes random_hex random_base64 random_base64url random_uuid random_integer random_number/;
 our %EXPORT_TAGS = (all => \@EXPORT_OK);
 
 use Carp ();
@@ -78,6 +78,12 @@ sub random_integer {
 	} while (1);
 }
 
+sub random_number {
+	my ($max) = @_;
+	my $full_int = unpack "J", random_bytes(UV_SIZE);
+	return $full_int / (~0 + 1) * $max;
+}
+
 1;
 
 # ABSTRACT: Perl interface to system randomness
@@ -114,6 +120,10 @@ This will generate a cryptographically random UUIDv4.
 =func random_integer($max)
 
 This will fetch a random integer between zero (inclusive) and C<$max> (exclusive).
+
+=func random_number
+
+This will fetch a random (floating point) number between zero and C<$max>. The entropy will be equal to the size of a Perl integer (8 bytes on most platforms).
 
 =head1 Backends
 
