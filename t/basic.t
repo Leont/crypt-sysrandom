@@ -28,4 +28,9 @@ like($base64, qr/^[A-Za-z0-9+\/]{22}==$/, 'random_base64 looks ok');
 my $base64url = random_base64url(16);
 like($base64url, qr/^[A-Za-z0-9_-]{22}$/, 'random_base64url looks ok');
 
+my $token = random_token(44);
+like($token, qr/^[A-Za-z0-9]{44}\z/, 'random_token looks ok');
+my $token2 = random_token(100, 'abcdef');
+like($token2, qr/^[abcdef]{100}\z/, 'random_token still looks ok');
+
 done_testing;
