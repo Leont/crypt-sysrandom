@@ -28,4 +28,11 @@ like($base64, qr/^[A-Za-z0-9+\/]{22}==$/, 'random_base64 looks ok');
 my $base64url = random_base64url(16);
 like($base64url, qr/^[A-Za-z0-9_-]{22}$/, 'random_base64url looks ok');
 
+my $integer = random_integer(300);
+ok $integer > 0 && $integer < 300, 'random_number looks ok';
+ok int $integer == $integer;
+
+my $number = random_number(300);
+ok $number > 0 && $number < 300, 'random_number looks ok';
+
 done_testing;
